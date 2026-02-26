@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Админ-панель | ЗООПРАЙС</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-2xl font-black text-gray-800">Управление доступом</h1>
+            <a href="index.html" class="text-sm text-blue-600 hover:underline">← Назад в кабинет</a>
+        </div>
+
+        <div class="glass rounded-3xl shadow-xl overflow-hidden border border-white">
+            <table class="w-full text-left">
+                <thead class="bg-white/50 border-b border-white">
+                    <tr>
+                        <th class="px-6 py-4 text-xs uppercase tracking-widest text-gray-400">Email</th>
+                        <th class="px-6 py-4 text-xs uppercase tracking-widest text-gray-400">Текущая роль</th>
+                        <th class="px-6 py-4 text-xs uppercase tracking-widest text-gray-400 text-right">Действие</th>
+                    </tr>
+                </thead>
+                <tbody id="users-list" class="divide-y divide-gray-100">
+                    <!-- Сюда подгрузятся пользователи -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "firebase/app";
+        import { getAuth, onAuthStateChanged } from "firebase/auth";
+        import { getFirestore, collection, getDocs, doc, updateDoc, getDoc } from "firebase/firestore";
+
+        // Используй тот же конфиг, что и в основном файле
+        const firebaseConfig = {
+            apiKey: "AIzaSyBypD1jym34V2lYhC2F9OW6dSTYxzchAkw",
+            authDomain: "zooprise-71685.firebaseapp.com",
+            projectId: "zooprise-71685",
+            storageBucket: "zooprise-71685.firebasestorage.app",
+            messagingSenderId: "862171679947",
+            appId: "1:862171679947:web:83b1a646f6b8efd6fa5f4e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Проверка: админ ли зашел?
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const adminDoc = await getDoc(doc(db, "users", user.uid));
+                if (adminDoc.exists() && adminDoc.data().role === 'admin') {
+                    loadUsers();
+                } else {
+                    alert("Доступ запрещен. Нужна роль 'admin'");
+                    window.location.href = "index.html";
+                }
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        async function loadUsers() {
+            const querySnapshot = await getDocs(collection(db, "users"));
+            const list = document.getElementById('users-list');
+            list.innerHTML = '';
+
+            querySnapshot.forEach((userDoc) => {
+                const data = userDoc.data();
+                const row = document.createElement('tr');
+                row.className = "hover:bg-white/30 transition-colors";
+                row.innerHTML = `
+                    <td class="px-6 py-4 font-medium text-gray-700">${data.email || 'Без email'}</td>
+                    <td class="px-6 py-4"><span class="px-3 py-1 rounded-full text-xs font-bold bg-gray-200">${data.role}</span></td>
+                    <td class="px-6 py-4 text-right space-x-2">
+                        <button onclick="setRole('${userDoc.id}', 'user')" class="text-[10px] bg-green-100 text-green-700 px-2 py-1 rounded hover:bg-green-200">Retail</button>
+                        <button onclick="setRole('${userDoc.id}', 'breeder')" class="text-[10px] bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200">Breeder</button>
+                        <button onclick="setRole('${userDoc.id}', 'opt')" class="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-1 rounded hover:bg-indigo-200">Opt</button>
+                    </td>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        window.setRole = async (uid, newRole) => {
+            await updateDoc(doc(db, "users", uid), { role: newRole });
+            alert("Роль обновлена!");
+            loadUsers();
+        };
+    </script>
+</body>
+</html>

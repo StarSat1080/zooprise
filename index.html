@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЗООПРАЙС | Личный доступ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f9fafb;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col items-center">
+
+    <!-- Шапка -->
+    <header class="w-full bg-white shadow-sm p-5 flex justify-between items-center px-10">
+        <div class="text-2xl font-black text-green-600 tracking-tighter">ЗООПРАЙС</div>
+        <button id="logout-btn" onclick="logout()"
+            class="hidden text-gray-400 hover:text-red-500 text-sm font-medium">Выйти</button>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center w-full p-6 bg-gradient-to-br from-gray-50 to-green-50">
+
+        <!-- ФОРМА ВХОДА (появится, если пользователь не авторизован) -->
+        <div id="auth-block"
+            class="glass p-10 rounded-[2rem] shadow-2xl border border-white max-w-md w-full text-center">
+            <h2 class="text-2xl font-black text-gray-800 mb-6">Вход в систему</h2>
+            <div class="space-y-4">
+                <input type="email" id="email" placeholder="Ваш Email"
+                    class="w-full p-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-green-500 outline-none transition-all">
+                <input type="password" id="password" placeholder="Пароль"
+                    class="w-full p-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-green-500 outline-none transition-all">
+                <button onclick="handleAuth()"
+                    class="w-full py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow-lg transition-all">
+                    Войти / Регистрация
+                </button>
+            </div>
+        </div>
+        <!-- КАРТОЧКА ЛИЧНОГО КАБИНЕТА -->
+        <div id="price-display"
+            class="hidden glass p-10 rounded-[2rem] shadow-2xl border border-white max-w-md w-full text-center transform transition-all">
+
+            <div class="mb-6">
+                <div
+                    class="inline-flex items-center justify-center w-16 h-16 bg-green-100 text-green-600 rounded-full mb-4">
+                    <svg xmlns="http://www.w3.org" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-black text-gray-800 tracking-tight">Личный доступ</h2>
+                <p class="text-gray-500 mt-2">Ваши персональные предложения сформированы</p>
+            </div>
+
+            <div class="downloads space-y-4">
+                <!-- Розничный -->
+                <a id="btn-user" href="prices/Price_Retail.pdf" download="Price_Retail.pdf"
+                    class="btn-download hidden w-full py-5 px-8 bg-white/40 backdrop-blur-lg hover:bg-white/60 text-gray-800 font-bold rounded-2xl border border-white/60 shadow-xl transition-all flex items-center justify-between group no-underline cursor-pointer">
+                    <span>Скачать прайс-лист</span>
+                    <svg class="w-5 h-5 opacity-40 group-hover:translate-y-0.5 transition-transform" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </a>
+
+                <!-- Для заводчиков -->
+                <a id="btn-breeder" href="prices/Price_Breeders.pdf" download="Price_Breeders.pdf"
+                    class="btn-download hidden w-full py-5 px-8 bg-white/40 backdrop-blur-lg hover:bg-white/60 text-gray-800 font-bold rounded-2xl border border-white/60 shadow-xl transition-all flex items-center justify-between group no-underline cursor-pointer">
+                    <span>Скачать прайс-лист</span>
+                    <svg class="w-5 h-5 opacity-40 group-hover:translate-y-0.5 transition-transform" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </a>
+
+                <!-- Оптовый -->
+                <a id="btn-opt" href="prices/Price_Wholesale.pdf" download="Price_Wholesale.pdf"
+                    class="btn-download hidden w-full py-5 px-8 bg-white/40 backdrop-blur-lg hover:bg-white/60 text-gray-800 font-bold rounded-2xl border border-white/60 shadow-xl transition-all flex items-center justify-between group no-underline cursor-pointer">
+                    <span>Скачать прайс-лист</span>
+                    <svg class="w-5 h-5 opacity-40 group-hover:translate-y-0.5 transition-transform" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </a>
+            </div>
+
+            <button onclick="signOutUser()"
+                class="mt-10 text-gray-400 hover:text-red-500 text-sm font-semibold transition-colors uppercase tracking-widest">
+                Завершить сеанс
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Скрипты Firebase -->
+    <script type="module">
+        import { initializeApp } from "firebase/app";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "firebase/auth";
+        import { getFirestore, doc, setDoc, getDoc } from "firebase/firestore";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBypD1jym34V2lYhC2F9OW6dSTYxzchAkw",
+            authDomain: "zooprise-71685.firebaseapp.com",
+            projectId: "zooprise-71685",
+            storageBucket: "zooprise-71685.firebasestorage.app",
+            messagingSenderId: "862171679947",
+            appId: "1:862171679947:web:83b1a646f6b8efd6fa5f4e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // ПРИВЯЗКА К WINDOW (чтобы кнопки в HTML видели функции)
+        window.handleAuth = async () => {
+            const email = document.getElementById('email')?.value;
+            const password = document.getElementById('password')?.value;
+
+            if (!email || !password) return alert("Введите данные");
+
+            try {
+                // 1. Пытаемся войти
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                // 2. Проверяем роль в Firestore
+                const docSnap = await getDoc(doc(db, "users", user.uid));
+                const userData = docSnap.data();
+
+                // 3. СЕКРЕТНЫЙ ПЕРЕХОД: если роль admin — редирект на админку
+                if (userData && userData.role === 'admin') {
+                    window.location.href = 'admin.html';
+                }
+                // Если обычный пользователь — скрипт onAuthStateChanged сам покажет кабинет
+
+            } catch (error) {
+                // Логика регистрации нового пользователя (как у тебя была)
+                if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+                    try {
+                        const newUser = await createUserWithEmailAndPassword(auth, email, password);
+                        await setDoc(doc(db, "users", newUser.user.uid), { role: "user", email });
+                        alert("Регистрация успешна!");
+                    } catch (e) { alert(e.message); }
+                } else {
+                    alert("Ошибка входа: " + error.message);
+                }
+            }
+        };
+
+        window.signOutUser = () => signOut(auth);
+
+        onAuthStateChanged(auth, async (user) => {
+            const authBlock = document.getElementById('auth-block');
+            const priceDisplay = document.getElementById('price-display');
+
+            if (user) {
+                authBlock?.classList.add('hidden');
+                priceDisplay?.classList.remove('hidden');
+                const docSnap = await getDoc(doc(db, "users", user.uid));
+                showPriceByRole(docSnap.exists() ? docSnap.data().role : 'user');
+            } else {
+                authBlock?.classList.remove('hidden');
+                priceDisplay?.classList.add('hidden');
+            }
+        });
+
+        function showPriceByRole(role) {
+            // Скрываем все кнопки перед выбором нужной
+            document.querySelectorAll('.btn-download').forEach(btn => btn.classList.add('hidden'));
+
+            // Просто включаем нужную кнопку в зависимости от роли
+            const rolesMap = {
+                'user': 'btn-user',
+                'breeder': 'btn-breeder',
+                'opt': 'btn-opt'
+            };
+
+            const activeBtnId = rolesMap[role] || 'btn-user';
+            const activeBtn = document.getElementById(activeBtnId);
+
+            if (activeBtn) {
+                activeBtn.classList.remove('hidden');
+            }
+        }
+        // Секретный переход: кликни по логотипу 5 раз
+        let logoClicks = 0;
+        const logo = document.querySelector('.text-2xl.font-black'); // Наш логотип ЗООПРАЙС
+        if (logo) {
+            logo.style.cursor = 'default'; // Чтобы не выдавать себя курсором-указателем
+            logo.addEventListener('click', () => {
+                logoClicks++;
+                if (logoClicks === 5) {
+                    window.location.href = 'admin.html';
+                }
+                setTimeout(() => { logoClicks = 0; }, 3000); // Сброс счетчика через 3 сек
+            });
+        }
+
+    </script>
+
+</body>
+
+</html>
